@@ -151,8 +151,8 @@
                 <div class="field">
                     <label>Estado</label>
                     <select id="prodEstado">
-                        <option value="true">Activo</option>
-                        <option value="false">Inactivo</option>
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
                     </select>
                 </div>
             </div>
@@ -496,6 +496,7 @@
                 const data = await res.json();
                 tbody.innerHTML = data.length ? "" : `<tr><td colspan="10">No hay productos.</td></tr>`;
                 data.forEach(p => {
+                    const estadoTexto = (p.estado === true || p.estado === "Activo" || p.estado === "true") ? "Activo" : "Inactivo";
                     tbody.innerHTML += `<tr>
                         <td><strong>${p.idProducto}</strong></td>
                         <td>${p.idCategoria}</td>
@@ -505,7 +506,7 @@
                         <td>${p.stock}</td>
                         <td>$${Number(p.precioCompra ?? 0).toFixed(2)}</td>
                         <td><strong>$${Number(p.precioVenta ?? 0).toFixed(2)}</strong></td>
-                        <td>${p.estado ? "Activo" : "Inactivo"}</td>
+                        <td>${estadoTexto}</td>
                         <td>
                             <button class="btn-edit" onclick='prepProd(${JSON.stringify(p)})'>Modificar</button>
                             <button class="btn-danger" onclick="eliminarRegistro('${API_PRODUCTOS}',${p.idProducto},cargarProductos,'producto')">Eliminar</button>
@@ -523,7 +524,7 @@
             prodStock.value = p.stock;
             prodPrecioCompra.value = p.precioCompra ?? 0;
             prodPrecioVenta.value = p.precioVenta ?? 0;
-            prodEstado.value = p.estado ? "true" : "false";
+            prodEstado.value = (p.estado === true || p.estado === "Activo" || p.estado === "true") ? "Activo" : "Inactivo";
             tituloProdForm.textContent = `MODIFICAR PRODUCTO #${p.idProducto}`;
             btnGuardarProd.textContent = "Guardar Cambios";
             btnCancelarProd.style.display = "inline-block";
@@ -532,13 +533,14 @@
             editProd = false; prodId.value = "0"; prodId.disabled = false;
             prodNombre.value = ""; prodDesc.value = ""; prodUnidad.value = "";
             prodStock.value = "0"; prodPrecioCompra.value = "0.00"; prodPrecioVenta.value = "0.00";
+            prodEstado.value = "Activo";
             tituloProdForm.textContent = "INSERTAR PRODUCTO";
             btnGuardarProd.textContent = "Guardar";
             btnCancelarProd.style.display = "none";
         }
         function guardarProducto() {
             const id = Number(prodId.value);
-            const payload = {
+            const productoObj = {
                 idProducto: id,
                 idCategoria: Number(prodCat.value),
                 nombre: prodNombre.value.trim(),
@@ -547,8 +549,9 @@
                 stock: Number(prodStock.value),
                 precioCompra: Number(prodPrecioCompra.value),
                 precioVenta: Number(prodPrecioVenta.value),
-                estado: prodEstado.value === "true"
+                estado: prodEstado.value
             };
+            const payload = editProd ? productoObj : { prod: productoObj };
             enviarDatos(editProd ? `${API_PRODUCTOS}/${id}` : API_PRODUCTOS, editProd ? "PUT" : "POST", payload, "estadoProd", () => { cancelarEdicionProd(); cargarProductos(); });
         }
 
@@ -969,7 +972,9 @@
                 const data = await parsearRespuesta(res);
                 if (!res.ok) {
                     estado.style.color = "#f87171";
-                    const msg = data.mensaje || data.detalle || data.title || JSON.stringify(data.errors || data);
+                    const msg = data.errors
+                        ? JSON.stringify(data.errors)
+                        : (data.mensaje || data.detalle || data.title || JSON.stringify(data));
                     estado.textContent = "Error: " + msg;
                     return;
                 }
