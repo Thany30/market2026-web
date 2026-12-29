@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVENTARIO MARKET ECUADOR</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #f1f1f1;
+            margin: 0;
+            padding: 25px;
+        }
+        h1 { color: #a78bfa; margin-bottom: 4px; }
+        p.sub { color: #9ca3af; margin-top: 0; margin-bottom: 18px; }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background-color: #1e1e2e;
+            color: #c4b5fd;
+            border: 1px solid #3f3f5f;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .tab-btn.active {
+            background-color: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        .seccion { display: none; }
+        .seccion.active { display: block; }
+        .card {
+            background-color: #1e1e2e;
+            padding: 18px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            overflow-x: auto;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .field label {
+            font-size: 12px;
+            color: #9ca3af;
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .field input, .field select {
+            background-color: #2d2d44;
+            border: 1px solid #444;
+            color: white;
+            padding: 8px 10px;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .filtro-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filtro-box input {
+            background-color: #2d2d44;
+            border: 1px solid #444;
+            color: white;
+            padding: 7px 10px;
+            border-radius: 6px;
+            width: 220px;
+        }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            margin-right: 4px;
+        }
+        button:hover { opacity: 0.92; }
+        button.btn-primary { background-color: #7c3aed; }
+        button.btn-edit { background-color: #d97706; padding: 6px 11px; font-size: 12px; }
+        button.btn-danger { background-color: #dc2626; padding: 6px 11px; font-size: 12px; }
+        button.btn-secondary { background-color: #4b5563; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        th, td {
+            padding: 9px 11px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+            font-size: 13px;
+        }
+        th { background-color: #2d2d44; color: #c4b5fd; }
+        tr:hover { background-color: #252538; }
+        .estado { margin-top: 10px; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>WEB MARKET ECUADOR</h1>
+    <p class="sub">Conectado a Azure App Service (westus3)</p>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="cambiarTab('productos', this)">Productos</button>
+        <button class="tab-btn" onclick="cambiarTab('empleados', this)">Empleados</button>
+        <button class="tab-btn" onclick="cambiarTab('proveedores', this)">Proveedores</button>
+        <button class="tab-btn" onclick="cambiarTab('provprod', this)">Asignar Proveedor</button>
+        <button class="tab-btn" onclick="cambiarTab('locales', this)">Locales</button>
+        <button class="tab-btn" onclick="cambiarTab('transportistas', this)">Transportistas</button>
+        <button class="tab-btn" onclick="cambiarTab('guias', this)">Guías</button>
+    </div>
+
+    <!-- ==================== 1. PRODUCTOS ==================== -->
+    <div id="sec-productos" class="seccion active">
+        <div class="card">
+            <h3 id="tituloProdForm">INSERTAR PRODUCTO</h3>
+            <div class="form-grid">
+                <div class="field"><label>Id Producto</label><input type="number" id="prodId" value="0"></div>
+                <div class="field"><label>Categoria (IdCategoria)</label><input type="number" id="prodCat" value="1"></div>
+                <div class="field"><label>Nombre</label><input type="text" id="prodNombre" placeholder="Ej: Leche Entera"></div>
+                <div class="field"><label>Descripcion</label><input type="text" id="prodDesc" placeholder="Descripción"></div>
+                <div class="field"><label>Unidad Medida</label><input type="text" id="prodUnidad" placeholder="Unidad"></div>
+                <div class="field"><label>Stock</label><input type="number" id="prodStock" value="0"></div>
+                <div class="field"><label>Precio Compra</label><input type="number" step="0.01" id="prodPrecioCompra" value="0.00"></div>
+                <div class="field"><label>Precio Venta</label><input type="number" step="0.01" id="prodPrecioVenta" value="0.00"></div>
+                <div class="field">
+                    <label>Estado</label>
+                    <select id="prodEstado">
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+            <button id="btnGuardarProd" class="btn-primary" onclick="guardarProducto()">Guardar</button>
+            <button id="btnCancelarProd" class="btn-secondary" style="display:none;" onclick="cancelarEdicionProd()">Cancelar</button>
+            <div id="estadoProd" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>ADMINISTRAR PRODUCTO</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroProd" placeholder="Buscar producto..." oninput="cargarProductos()">
+                    <button onclick="cargarProductos()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codigo</th><th>Categoria</th><th>Producto</th><th>Descripcion</th>
+                        <th>Unidad_Medida</th><th>Stock</th><th>Precio_Compra</th><th>Precio_Venta</th><th>Estado</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProductos"><tr><td colspan="10">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 2. EMPLEADOS ==================== -->
+    <div id="sec-empleados" class="seccion">
+        <div class="card">
+            <h3 id="tituloEmpForm">INSERTAR EMPLEADO</h3>
+            <div class="form-grid">
+                <div class="field"><label>Id Empleado</label><input type="number" id="empId" value="0"></div>
+                <div class="field"><label>Cedula</label><input type="text" id="empCedula" placeholder="0701234567"></div>
+                <div class="field"><label>Nombre</label><input type="text" id="empNombres" placeholder="Nombres"></div>
+                <div class="field"><label>Apellido</label><input type="text" id="empApellidos" placeholder="Apellidos"></div>
+                <div class="field"><label>Fecha Nacimiento</label><input type="date" id="empFecha" value="2000-01-01"></div>
+                <div class="field">
+                    <label>Sexo</label>
+                    <select id="empSexo"><option value="M">M</option><option value="F">F</option></select>
+                </div>
+                <div class="field"><label>Direccion</label><input type="text" id="empDireccion" placeholder="Machala"></div>
+                <div class="field"><label>Telefono</label><input type="text" id="empTelefono" placeholder="0991234567"></div>
+            </div>
+            <button id="btnGuardarEmp" class="btn-primary" onclick="guardarEmpleado()">Guardar</button>
+            <button id="btnCancelarEmp" class="btn-secondary" style="display:none;" onclick="cancelarEdicionEmp()">Cancelar</button>
+            <div id="estadoEmp" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>ADMINISTRAR EMPLEADO</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroEmp" placeholder="Buscar empleado..." oninput="cargarEmpleados()">
+                    <button onclick="cargarEmpleados()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Codigo</th><th>Cedula</th><th>Nombre</th><th>Apellidos</th>
+                        <th>FechaNacimiento</th><th>Sexo</th><th>Direccion</th><th>Telefono</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEmpleados"><tr><td colspan="9">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 3. PROVEEDORES ==================== -->
+    <div id="sec-proveedores" class="seccion">
+        <div class="card">
+            <h3 id="tituloProvForm">INSERTAR PROVEEDOR</h3>
+            <div class="form-grid">
+                <div class="field"><label>Id Proveedor</label><input type="number" id="provId" value="0"></div>
+                <div class="field"><label>Nombre</label><input type="text" id="provNombre" placeholder="Distribuidora"></div>
+                <div class="field"><label>Representante</label><input type="text" id="provRep" placeholder="Representante"></div>
+                <div class="field"><label>Direccion</label><input type="text" id="provDir" placeholder="Dirección"></div>
+                <div class="field"><label>Telefono</label><input type="text" id="provTel" placeholder="0991234567"></div>
+                <div class="field"><label>Correo</label><input type="email" id="provCorreo" placeholder="ventas@empresa.com"></div>
+            </div>
+            <button id="btnGuardarProv" class="btn-primary" onclick="guardarProveedor()">Guardar</button>
+            <button id="btnCancelarProv" class="btn-secondary" style="display:none;" onclick="cancelarEdicionProv()">Cancelar</button>
+            <div id="estadoProv" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>ADMINISTRAR PROVEEDOR</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroProv" placeholder="Buscar proveedor..." oninput="cargarProveedores()">
+                    <button onclick="cargarProveedores()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Codigo</th><th>Nombre</th><th>Representante</th><th>Direccion</th><th>Telefono</th><th>Correo</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="tablaProveedores"><tr><td colspan="7">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 4. ASIGNAR PROVEEDOR ==================== -->
+    <div id="sec-provprod" class="seccion">
+        <div class="card">
+            <h3>ASIGNAR PROVEEDOR</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Producto</label>
+                    <select id="ppIdProd"></select>
+                </div>
+                <div class="field">
+                    <label>Proveedor</label>
+                    <select id="ppIdProv"></select>
+                </div>
+                <div class="field">
+                    <label>Fecha Entrega</label>
+                    <input type="date" id="ppFecha">
+                </div>
+            </div>
+            <button class="btn-primary" onclick="guardarProvProd()">Guardar Asignación</button>
+            <div id="estadoPP" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>PROVEEDOR - PRODUCTO</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroPP" placeholder="Buscar..." oninput="cargarProvProd()">
+                    <button onclick="cargarProvProd()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>IdProveedor</th>
+                        <th>Proveedor</th>
+                        <th>IdProducto</th>
+                        <th>Producto</th>
+                        <th>Stock</th>
+                        <th>Precio Venta</th>
+                        <th>Fecha Entrega</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProvProd"><tr><td colspan="8">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 5. LOCALES ==================== -->
+    <div id="sec-locales" class="seccion">
+        <div class="card">
+            <h3 id="tituloLocForm">INSERTAR LOCAL</h3>
+            <div class="form-grid">
+                <div class="field"><label>Id Local</label><input type="number" id="locId" value="0"></div>
+                <div class="field"><label>Nombre</label><input type="text" id="locNombre" placeholder="Sucursal Centro"></div>
+                <div class="field"><label>Ciudad</label><input type="text" id="locCiudad" placeholder="Machala"></div>
+                <div class="field"><label>Telefono</label><input type="text" id="locTel" placeholder="072930000"></div>
+                <div class="field"><label>Direccion</label><input type="text" id="locDir" placeholder="Av. Rocafuerte"></div>
+                <div class="field"><label>Correo</label><input type="email" id="locCorreo" placeholder="local@market.com"></div>
+            </div>
+            <button id="btnGuardarLoc" class="btn-primary" onclick="guardarLocal()">Guardar</button>
+            <button id="btnCancelarLoc" class="btn-secondary" style="display:none;" onclick="cancelarEdicionLoc()">Cancelar</button>
+            <div id="estadoLoc" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>ADMINISTRAR LOCAL</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroLoc" placeholder="Buscar local..." oninput="cargarLocales()">
+                    <button onclick="cargarLocales()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead><tr><th>Codigo</th><th>Nombre</th><th>Ciudad</th><th>Telefono</th><th>Direccion</th><th>Correo</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaLocales"><tr><td colspan="7">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 6. TRANSPORTISTAS ==================== -->
+    <div id="sec-transportistas" class="seccion">
+        <div class="card">
+            <h3 id="tituloTransForm">INSERTAR TRANSPORTISTA</h3>
+            <div class="form-grid">
+                <div class="field"><label>Codigo (IdTransportista)</label><input type="number" id="transId" value="0"></div>
+                <div class="field"><label>Nombre</label><input type="text" id="transNombres" placeholder="Nombre"></div>
+                <div class="field"><label>Apellidos</label><input type="text" id="transApellidos" placeholder="Apellidos"></div>
+                <div class="field">
+                    <label>Sexo</label>
+                    <select id="transSexo"><option value="M">M</option><option value="F">F</option></select>
+                </div>
+                <div class="field"><label>FechaNacimiento</label><input type="date" id="transFecha" value="1995-01-01"></div>
+                <div class="field"><label>EstadoCivil</label><input type="text" id="transEstadoCivil" placeholder="Soltero"></div>
+                <div class="field"><label>Telefono</label><input type="text" id="transTel" placeholder="0987654321"></div>
+            </div>
+            <button id="btnGuardarTrans" class="btn-primary" onclick="guardarTransportista()">Guardar</button>
+            <button id="btnCancelarTrans" class="btn-secondary" style="display:none;" onclick="cancelarEdicionTrans()">Cancelar</button>
+            <div id="estadoTrans" class="estado"></div>
+        </div>
+        <div class="card">
+            <div class="toolbar">
+                <h3>ADMINISTRAR TRANSPORTISTA</h3>
+                <div class="filtro-box">
+                    <label>Filtrar:</label>
+                    <input type="text" id="filtroTrans" placeholder="Buscar transportista..." oninput="cargarTransportistas()">
+                    <button onclick="cargarTransportistas()">↻ Recargar</button>
+                </div>
+            </div>
+            <table>
+                <thead><tr><th>Codigo</th><th>Nombre</th><th>Apellidos</th><th>Sexo</th><th>FechaNacimiento</th><th>EstadoCivil</th><th>Telefono</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaTransportistas"><tr><td colspan="8">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ==================== 7. GUÍAS ==================== -->
+    <div id="sec-guias" class="seccion">
+        <div class="card">
+            <h3 id="tituloGuiaForm">GUIA</h3>
+            <input type="hidden" id="idGuiaEdit" value="0">
+            <div class="form-grid">
+                <div class="field"><label>IdLocal</label><input type="number" id="idLocal" value="1"></div>
+                <div class="field"><label>IdPedido</label><input type="number" id="idPedido" value="1"></div>
+                <div class="field"><label>IdTransportista</label><input type="number" id="idTransportista" value="1"></div>
+                <div class="field"><label>Fecha</label><input type="date" id="guiaFecha"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>GUIA DETALLE</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Producto (ID - Nombre)</label>
+                    <select id="detIdProducto" onchange="seleccionarProductoGuia()"></select>
+                </div>
+                <div class="field">
+                    <label>Cantidad</label>
+                    <input type="number" id="detCantidad" value="1" min="1" oninput="calcularImporteDetalle()">
+                </div>
+                <div class="field">
+                    <label>Precio venta (Fijo)</label>
+                    <input type="number" step="0.01" id="detPrecio" value="0.00" disabled>
+                </div>
+                <div class="field">
+                    <label>Importe</label>
+                    <input type="text" id="detImporte" value="0.00" disabled>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="agregarDetalleGuia()">+ Agregar</button>
+            <button class="btn-secondary" onclick="limpiarDetallesGuia()">Limpiar</button>
+
+            <table style="margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>IdProducto</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Venta</th>
+                        <th>Importe</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDetalleTemp">
+                    <tr><td colspan="6">No hay productos agregados a esta guía.</td></tr>
+                </tbody>
+            </table>
+
+            <div style="text-align:right; margin-top: 14px; font-size: 14px;">
+                <div>Subtotal: <strong id="lblSubtotal">$0.00</strong></div>
+                <div>IVA (15%): <strong id="lblIva">$0.00</strong></div>
+                <div>Descuento: <strong id="lblDescuento">$0.00</strong></div>
+                <div style="font-size: 16px; color: #a78bfa; margin-top: 4px;">Total: <strong id="lblTotal">$0.00</strong></div>
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button id="btnGuardarGuia" class="btn-primary" onclick="guardarGuia()">Guardar Guía</button>
+                <button id="btnCancelarGuia" class="btn-secondary" style="display:none;" onclick="cancelarEdicionGuia()">Cancelar</button>
+            </div>
+            <div id="estadoGuia" class="estado"></div>
+        </div>
+
+        <div class="card">
+            <div class="toolbar">
+                <h3>Listado de Guías</h3>
+                <button onclick="cargarGuias()">↻ Recargar</button>
+            </div>
+            <table>
+                <thead><tr><th>ID</th><th>Local</th><th>Pedido</th><th>Fecha</th><th>Transportista</th><th>SubTotal</th><th>IVA</th><th>Total</th><th>Acciones</th></tr></thead>
+                <tbody id="tablaGuias"><tr><td colspan="9">Cargando...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = "https://market2026-api-guia-axfbdkhph4ahdkgy.westus3-01.azurewebsites.net/api";
+        const API_PRODUCTOS = `${BASE_URL}/Productos`;
+        const API_EMPLEADOS = `${BASE_URL}/Empleados`;
+        const API_PROVEEDORES = `${BASE_URL}/Proveedores`;
+        const API_PROVPROD = `${BASE_URL}/ProveedorProducto`;
+        const API_LOCALES = `${BASE_URL}/Local`;
+        const API_TRANSPORTISTAS = `${BASE_URL}/Transportista`;
+        const API_GUIAS = `${BASE_URL}/Guias`;
+
+        document.getElementById("ppFecha").value = new Date().toISOString().split("T")[0];
+        document.getElementById("guiaFecha").value = new Date().toISOString().split("T")[0];
+
+        function cambiarTab(nombre, boton) {
+            document.querySelectorAll(".seccion").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById("sec-" + nombre).classList.add("active");
+            boton.classList.add("active");
+
+            if (nombre === "productos") cargarProductos();
+            if (nombre === "empleados") cargarEmpleados();
+            if (nombre === "proveedores") cargarProveedores();
+            if (nombre === "provprod") cargarProvProd();
+            if (nombre === "locales") cargarLocales();
+            if (nombre === "transportistas") cargarTransportistas();
+            if (nombre === "guias") cargarGuias();
+        }
+
+        async function parsearRespuesta(res) {
+            const texto = await res.text();
+            if (!texto) return {};
+            try { return JSON.parse(texto); }
+            catch { return { mensaje: texto }; }
+        }
+
+        // ==================== PRODUCTOS ====================
+        let editProd = false;
+        async function cargarProductos() {
+            const tbody = document.getElementById("tablaProductos");
+            const v = document.getElementById("filtroProd").value.trim();
+            try {
+                const res = await fetch(`${API_PRODUCTOS}?v=${encodeURIComponent(v)}`);
+                const data = await res.json();
+                tbody.innerHTML = data.length ? "" : `<tr><td colspan="10">No hay productos.</td></tr>`;
+                data.forEach(p => {
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${p.idProducto}</strong></td>
+                        <td>${p.idCategoria}</td>
+                        <td>${p.nombre}</td>
+                        <td>${p.descripcion || ""}</td>
+                        <td>${p.unidadMedida}</td>
+                        <td>${p.stock}</td>
+                        <td>$${Number(p.precioCompra ?? 0).toFixed(2)}</td>
+                        <td><strong>$${Number(p.precioVenta ?? 0).toFixed(2)}</strong></td>
+                        <td>${p.estado ? "Activo" : "Inactivo"}</td>
+                        <td>
+                            <button class="btn-edit" onclick='prepProd(${JSON.stringify(p)})'>Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_PRODUCTOS}',${p.idProducto},cargarProductos,'producto')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="10" style="color:#f87171;">Error al conectar a Productos.</td></tr>`; }
+        }
+        function prepProd(p) {
+            editProd = true;
+            prodId.value = p.idProducto; prodId.disabled = true;
+            prodCat.value = p.idCategoria;
+            prodNombre.value = p.nombre;
+            prodDesc.value = p.descripcion || "";
+            prodUnidad.value = p.unidadMedida;
+            prodStock.value = p.stock;
+            prodPrecioCompra.value = p.precioCompra ?? 0;
+            prodPrecioVenta.value = p.precioVenta ?? 0;
+            prodEstado.value = p.estado ? "true" : "false";
+            tituloProdForm.textContent = `MODIFICAR PRODUCTO #${p.idProducto}`;
+            btnGuardarProd.textContent = "Guardar Cambios";
+            btnCancelarProd.style.display = "inline-block";
+        }
+        function cancelarEdicionProd() {
+            editProd = false; prodId.value = "0"; prodId.disabled = false;
+            prodNombre.value = ""; prodDesc.value = ""; prodUnidad.value = "";
+            prodStock.value = "0"; prodPrecioCompra.value = "0.00"; prodPrecioVenta.value = "0.00";
+            tituloProdForm.textContent = "INSERTAR PRODUCTO";
+            btnGuardarProd.textContent = "Guardar";
+            btnCancelarProd.style.display = "none";
+        }
+        function guardarProducto() {
+            const id = Number(prodId.value);
+            const payload = {
+                idProducto: id,
+                idCategoria: Number(prodCat.value),
+                nombre: prodNombre.value.trim(),
+                descripcion: prodDesc.value.trim(),
+                unidadMedida: prodUnidad.value.trim(),
+                stock: Number(prodStock.value),
+                precioCompra: Number(prodPrecioCompra.value),
+                precioVenta: Number(prodPrecioVenta.value),
+                estado: prodEstado.value === "true"
+            };
+            enviarDatos(editProd ? `${API_PRODUCTOS}/${id}` : API_PRODUCTOS, editProd ? "PUT" : "POST", payload, "estadoProd", () => { cancelarEdicionProd(); cargarProductos(); });
+        }
+
+        // ==================== EMPLEADOS ====================
+        let editEmp = false;
+        async function cargarEmpleados() {
+            const tbody = document.getElementById("tablaEmpleados");
+            const v = document.getElementById("filtroEmp").value.trim();
+            try {
+                const res = await fetch(`${API_EMPLEADOS}?v=${encodeURIComponent(v)}`);
+                const data = await res.json();
+                tbody.innerHTML = data.length ? "" : `<tr><td colspan="9">No hay empleados.</td></tr>`;
+                data.forEach(e => {
+                    const fIn = e.fechaNacimiento ? e.fechaNacimiento.split("T")[0] : "";
+                    const fSh = e.fechaNacimiento ? new Date(e.fechaNacimiento).toLocaleDateString("es-EC") : "";
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${e.idEmpleado}</strong></td><td>${e.cedula}</td><td>${e.nombres}</td>
+                        <td>${e.apellidos}</td><td>${fSh}</td><td>${e.sexo}</td><td>${e.direccion}</td><td>${e.telefono}</td>
+                        <td>
+                            <button class="btn-edit" onclick='prepEmp(${JSON.stringify(e)},"${fIn}")'>Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_EMPLEADOS}',${e.idEmpleado},cargarEmpleados,'empleado')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="9" style="color:#f87171;">Error al conectar a Empleados.</td></tr>`; }
+        }
+        function prepEmp(e, fIn) {
+            editEmp = true;
+            empId.value = e.idEmpleado; empId.disabled = true; empCedula.value = e.cedula;
+            empNombres.value = e.nombres; empApellidos.value = e.apellidos; empFecha.value = fIn;
+            empSexo.value = e.sexo; empDireccion.value = e.direccion; empTelefono.value = e.telefono;
+            tituloEmpForm.textContent = `MODIFICAR EMPLEADO #${e.idEmpleado}`;
+            btnGuardarEmp.textContent = "Guardar Cambios"; btnCancelarEmp.style.display = "inline-block";
+        }
+        function cancelarEdicionEmp() {
+            editEmp = false; empId.value = "0"; empId.disabled = false;
+            tituloEmpForm.textContent = "INSERTAR EMPLEADO";
+            btnGuardarEmp.textContent = "Guardar"; btnCancelarEmp.style.display = "none";
+        }
+        function guardarEmpleado() {
+            const id = Number(empId.value);
+            const payload = {
+                idEmpleado: id, cedula: empCedula.value.trim(), nombres: empNombres.value.trim(),
+                apellidos: empApellidos.value.trim(), fechaNacimiento: empFecha.value + "T00:00:00",
+                sexo: empSexo.value, direccion: empDireccion.value.trim(), telefono: empTelefono.value.trim()
+            };
+            enviarDatos(editEmp ? `${API_EMPLEADOS}/${id}` : API_EMPLEADOS, editEmp ? "PUT" : "POST", payload, "estadoEmp", () => { cancelarEdicionEmp(); cargarEmpleados(); });
+        }
+
+        // ==================== PROVEEDORES ====================
+        let editProv = false;
+        async function cargarProveedores() {
+            const tbody = document.getElementById("tablaProveedores");
+            const v = document.getElementById("filtroProv").value.trim();
+            try {
+                const res = await fetch(`${API_PROVEEDORES}?v=${encodeURIComponent(v)}`);
+                const data = await res.json();
+                tbody.innerHTML = data.length ? "" : `<tr><td colspan="7">No hay proveedores.</td></tr>`;
+                data.forEach(p => {
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${p.idProveedor}</strong></td><td>${p.nombre}</td><td>${p.representante}</td>
+                        <td>${p.direccion}</td><td>${p.telefono}</td><td>${p.correo}</td>
+                        <td>
+                            <button class="btn-edit" onclick='prepProv(${JSON.stringify(p)})'>Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_PROVEEDORES}',${p.idProveedor},cargarProveedores,'proveedor')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="7" style="color:#f87171;">Error al conectar a Proveedores.</td></tr>`; }
+        }
+        function prepProv(p) {
+            editProv = true;
+            provId.value = p.idProveedor; provId.disabled = true; provNombre.value = p.nombre;
+            provRep.value = p.representante; provDir.value = p.direccion; provTel.value = p.telefono; provCorreo.value = p.correo;
+            tituloProvForm.textContent = `MODIFICAR PROVEEDOR #${p.idProveedor}`;
+            btnGuardarProv.textContent = "Guardar Cambios"; btnCancelarProv.style.display = "inline-block";
+        }
+        function cancelarEdicionProv() {
+            editProv = false; provId.value = "0"; provId.disabled = false;
+            tituloProvForm.textContent = "INSERTAR PROVEEDOR";
+            btnGuardarProv.textContent = "Guardar"; btnCancelarProv.style.display = "none";
+        }
+        function guardarProveedor() {
+            const id = Number(provId.value);
+            const payload = {
+                idProveedor: id, nombre: provNombre.value.trim(), representante: provRep.value.trim(),
+                direccion: provDir.value.trim(), telefono: provTel.value.trim(), correo: provCorreo.value.trim()
+            };
+            enviarDatos(editProv ? `${API_PROVEEDORES}/${id}` : API_PROVEEDORES, editProv ? "PUT" : "POST", payload, "estadoProv", () => { cancelarEdicionProv(); cargarProveedores(); });
+        }
+
+        // ==================== ASIGNAR PROVEEDOR ====================
+        let cacheProductos = [];
+        let cacheProveedores = [];
+
+        async function cargarCatalogosPP() {
+            try {
+                const [resProd, resProv] = await Promise.all([fetch(API_PRODUCTOS), fetch(API_PROVEEDORES)]);
+                cacheProductos = await resProd.json();
+                cacheProveedores = await resProv.json();
+
+                document.getElementById("ppIdProd").innerHTML = cacheProductos.map(p =>
+                    `<option value="${p.idProducto}">${p.idProducto} - ${p.nombre} (Stock: ${p.stock} | $${Number(p.precioVenta ?? 0).toFixed(2)})</option>`
+                ).join("");
+
+                document.getElementById("ppIdProv").innerHTML = cacheProveedores.map(pr =>
+                    `<option value="${pr.idProveedor}">${pr.idProveedor} - ${pr.nombre} (${pr.representante || ""})</option>`
+                ).join("");
+            } catch (e) { console.error("Error cargando catálogos:", e); }
+        }
+
+        async function cargarProvProd() {
+            const tbody = document.getElementById("tablaProvProd");
+            const filtro = (document.getElementById("filtroPP")?.value || "").toLowerCase();
+            try {
+                await cargarCatalogosPP();
+                const res = await fetch(API_PROVPROD);
+                const data = await res.json();
+
+                const filas = data.map(r => {
+                    const prov = cacheProveedores.find(p => p.idProveedor === r.idProveedor) || {};
+                    const prod = cacheProductos.find(p => p.idProducto === r.idProducto) || {};
+                    const fechaRaw = r.fechaEntrega || r.fecha || "";
+                    const fechaStr = fechaRaw ? new Date(fechaRaw).toLocaleDateString("es-EC") : "-";
+                    return {
+                        idProveedor: r.idProveedor,
+                        nombreProveedor: prov.nombre || `Proveedor #${r.idProveedor}`,
+                        idProducto: r.idProducto,
+                        nombreProducto: prod.nombre || `Producto #${r.idProducto}`,
+                        stock: prod.stock ?? "-",
+                        precioVenta: prod.precioVenta != null ? `$${Number(prod.precioVenta).toFixed(2)}` : "-",
+                        fechaStr
+                    };
+                }).filter(f =>
+                    !filtro ||
+                    f.nombreProveedor.toLowerCase().includes(filtro) ||
+                    f.nombreProducto.toLowerCase().includes(filtro)
+                );
+
+                tbody.innerHTML = filas.length ? "" : `<tr><td colspan="8">No hay asignaciones registradas.</td></tr>`;
+                filas.forEach(f => {
+                    tbody.innerHTML += `<tr>
+                        <td>${f.idProveedor}</td>
+                        <td><strong>${f.nombreProveedor}</strong></td>
+                        <td>${f.idProducto}</td>
+                        <td><strong>${f.nombreProducto}</strong></td>
+                        <td>${f.stock}</td>
+                        <td>${f.precioVenta}</td>
+                        <td>${f.fechaStr}</td>
+                        <td><button class="btn-danger" onclick="eliminarProvProd(${f.idProveedor},${f.idProducto})">Eliminar</button></td>
+                    </tr>`;
+                });
+            } catch {
+                tbody.innerHTML = `<tr><td colspan="8" style="color:#f87171;">Error al conectar a ProveedorProducto.</td></tr>`;
+            }
+        }
+
+        function guardarProvProd() {
+            const payload = {
+                idProveedor: Number(document.getElementById("ppIdProv").value),
+                idProducto: Number(document.getElementById("ppIdProd").value),
+                fechaEntrega: document.getElementById("ppFecha").value + "T00:00:00"
+            };
+            enviarDatos(API_PROVPROD, "POST", payload, "estadoPP", cargarProvProd);
+        }
+
+        async function eliminarProvProd(idProv, idProd) {
+            if (!confirm(`¿Quitar proveedor #${idProv} del producto #${idProd}?`)) return;
+            try {
+                const res = await fetch(`${API_PROVPROD}/${idProv}/${idProd}`, { method: "DELETE" });
+                const data = await parsearRespuesta(res);
+                alert(data.mensaje || (res.ok ? "Eliminado" : "Error al eliminar"));
+                cargarProvProd();
+            } catch { alert("Error al eliminar la relación."); }
+        }
+
+        // ==================== LOCALES ====================
+        let editLoc = false;
+        async function cargarLocales() {
+            const tbody = document.getElementById("tablaLocales");
+            const v = document.getElementById("filtroLoc").value.trim();
+            try {
+                const res = await fetch(`${API_LOCALES}?v=${encodeURIComponent(v)}`);
+                const data = await res.json();
+                tbody.innerHTML = data.length ? "" : `<tr><td colspan="7">No hay locales.</td></tr>`;
+                data.forEach(l => {
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${l.idLocal}</strong></td><td>${l.nombre}</td><td>${l.ciudad || ""}</td>
+                        <td>${l.telefono}</td><td>${l.direccion}</td><td>${l.correo || ""}</td>
+                        <td>
+                            <button class="btn-edit" onclick='prepLoc(${JSON.stringify(l)})'>Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_LOCALES}',${l.idLocal},cargarLocales,'local')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="7" style="color:#f87171;">Error al conectar a Locales.</td></tr>`; }
+        }
+        function prepLoc(l) {
+            editLoc = true;
+            locId.value = l.idLocal; locId.disabled = true; locNombre.value = l.nombre;
+            locCiudad.value = l.ciudad || ""; locTel.value = l.telefono;
+            locDir.value = l.direccion; locCorreo.value = l.correo || "";
+            tituloLocForm.textContent = `MODIFICAR LOCAL #${l.idLocal}`;
+            btnGuardarLoc.textContent = "Guardar Cambios"; btnCancelarLoc.style.display = "inline-block";
+        }
+        function cancelarEdicionLoc() {
+            editLoc = false; locId.value = "0"; locId.disabled = false;
+            tituloLocForm.textContent = "INSERTAR LOCAL";
+            btnGuardarLoc.textContent = "Guardar"; btnCancelarLoc.style.display = "none";
+        }
+        function guardarLocal() {
+            const id = Number(locId.value);
+            const payload = {
+                idLocal: id, nombre: locNombre.value.trim(), ciudad: locCiudad.value.trim(),
+                telefono: locTel.value.trim(), direccion: locDir.value.trim(), correo: locCorreo.value.trim()
+            };
+            enviarDatos(editLoc ? `${API_LOCALES}/${id}` : API_LOCALES, editLoc ? "PUT" : "POST", payload, "estadoLoc", () => { cancelarEdicionLoc(); cargarLocales(); });
+        }
+
+        // ==================== TRANSPORTISTAS ====================
+        let editTrans = false;
+        async function cargarTransportistas() {
+            const tbody = document.getElementById("tablaTransportistas");
+            const v = document.getElementById("filtroTrans").value.trim();
+            try {
+                const res = await fetch(`${API_TRANSPORTISTAS}?v=${encodeURIComponent(v)}`);
+                const data = await res.json();
+                tbody.innerHTML = data.length ? "" : `<tr><td colspan="8">No hay transportistas.</td></tr>`;
+                data.forEach(t => {
+                    const fIn = t.fechaNacimiento ? t.fechaNacimiento.split("T")[0] : "";
+                    const fSh = t.fechaNacimiento ? new Date(t.fechaNacimiento).toLocaleDateString("es-EC") : "";
+                    tbody.innerHTML += `<tr>
+                        <td><strong>${t.idTransportista}</strong></td><td>${t.nombre || t.nombres || ""}</td>
+                        <td>${t.apellidos || ""}</td><td>${t.sexo || ""}</td><td>${fSh}</td>
+                        <td>${t.estadoCivil || ""}</td><td>${t.telefono || ""}</td>
+                        <td>
+                            <button class="btn-edit" onclick='prepTrans(${JSON.stringify(t)},"${fIn}")'>Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_TRANSPORTISTAS}',${t.idTransportista},cargarTransportistas,'transportista')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="8" style="color:#f87171;">Error al conectar a Transportistas.</td></tr>`; }
+        }
+        function prepTrans(t, fIn) {
+            editTrans = true;
+            transId.value = t.idTransportista; transId.disabled = true;
+            transNombres.value = t.nombre || t.nombres || ""; transApellidos.value = t.apellidos || "";
+            transSexo.value = t.sexo || "M"; transFecha.value = fIn;
+            transEstadoCivil.value = t.estadoCivil || ""; transTel.value = t.telefono || "";
+            tituloTransForm.textContent = `MODIFICAR TRANSPORTISTA #${t.idTransportista}`;
+            btnGuardarTrans.textContent = "Guardar Cambios"; btnCancelarTrans.style.display = "inline-block";
+        }
+        function cancelarEdicionTrans() {
+            editTrans = false; transId.value = "0"; transId.disabled = false;
+            tituloTransForm.textContent = "INSERTAR TRANSPORTISTA";
+            btnGuardarTrans.textContent = "Guardar"; btnCancelarTrans.style.display = "none";
+        }
+        function guardarTransportista() {
+            const id = Number(transId.value);
+            const payload = {
+                idTransportista: id, nombre: transNombres.value.trim(), apellidos: transApellidos.value.trim(),
+                sexo: transSexo.value, fechaNacimiento: transFecha.value + "T00:00:00",
+                estadoCivil: transEstadoCivil.value.trim(), telefono: transTel.value.trim()
+            };
+            enviarDatos(editTrans ? `${API_TRANSPORTISTAS}/${id}` : API_TRANSPORTISTAS, editTrans ? "PUT" : "POST", payload, "estadoTrans", () => { cancelarEdicionTrans(); cargarTransportistas(); });
+        }
+
+        // ==================== GUÍAS ====================
+        let detallesGuia = [];
+        let productosGuia = [];
+
+        async function cargarProductosParaGuia() {
+            try {
+                const res = await fetch(API_PRODUCTOS);
+                productosGuia = await res.json();
+                document.getElementById("detIdProducto").innerHTML = productosGuia.map(p =>
+                    `<option value="${p.idProducto}">${p.idProducto} - ${p.nombre}</option>`
+                ).join("");
+                seleccionarProductoGuia();
+            } catch (e) { console.error("Error cargando productos para guía:", e); }
+        }
+
+        function seleccionarProductoGuia() {
+            const idProd = Number(document.getElementById("detIdProducto").value);
+            const prod = productosGuia.find(p => p.idProducto === idProd);
+            const precio = prod ? Number(prod.precioVenta ?? 0) : 0;
+            document.getElementById("detPrecio").value = precio.toFixed(2);
+            calcularImporteDetalle();
+        }
+
+        function calcularImporteDetalle() {
+            const cant = Number(document.getElementById("detCantidad").value) || 0;
+            const precio = Number(document.getElementById("detPrecio").value) || 0;
+            document.getElementById("detImporte").value = (cant * precio).toFixed(2);
+        }
+
+        function agregarDetalleGuia() {
+            const idProd = Number(document.getElementById("detIdProducto").value);
+            const cant = Number(document.getElementById("detCantidad").value);
+            const prod = productosGuia.find(p => p.idProducto === idProd);
+            if (!prod || cant <= 0) {
+                alert("Selecciona un producto válido y una cantidad mayor a 0.");
+                return;
+            }
+            const precio = Number(prod.precioVenta ?? 0);
+            detallesGuia.push({
+                idGuia: Number(document.getElementById("idGuiaEdit").value),
+                idProducto: prod.idProducto,
+                nombreProducto: prod.nombre,
+                unidadMedida: prod.unidadMedida || "",
+                precioUnitario: precio,
+                cantidad: cant,
+                importe: cant * precio
+            });
+            renderDetallesGuia();
+        }
+
+        function quitarDetalleGuia(idx) {
+            detallesGuia.splice(idx, 1);
+            renderDetallesGuia();
+        }
+
+        function limpiarDetallesGuia() {
+            detallesGuia = [];
+            renderDetallesGuia();
+        }
+
+        function renderDetallesGuia() {
+            const tbody = document.getElementById("tablaDetalleTemp");
+            if (!detallesGuia.length) {
+                tbody.innerHTML = `<tr><td colspan="6">No hay productos agregados a esta guía.</td></tr>`;
+            } else {
+                tbody.innerHTML = "";
+                detallesGuia.forEach((d, i) => {
+                    tbody.innerHTML += `<tr>
+                        <td>${d.idProducto}</td>
+                        <td><strong>${d.nombreProducto}</strong></td>
+                        <td>${d.cantidad}</td>
+                        <td>$${Number(d.precioUnitario).toFixed(2)}</td>
+                        <td><strong>$${Number(d.importe).toFixed(2)}</strong></td>
+                        <td><button class="btn-danger" onclick="quitarDetalleGuia(${i})">Eliminar</button></td>
+                    </tr>`;
+                });
+            }
+            const subtotal = detallesGuia.reduce((acc, d) => acc + d.importe, 0);
+            const iva = subtotal * 0.15;
+            const total = subtotal + iva;
+            document.getElementById("lblSubtotal").textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById("lblIva").textContent = `$${iva.toFixed(2)}`;
+            document.getElementById("lblTotal").textContent = `$${total.toFixed(2)}`;
+        }
+
+        async function cargarGuias() {
+            const tbody = document.getElementById("tablaGuias");
+            await cargarProductosParaGuia();
+            try {
+                const res = await fetch(API_GUIAS);
+                const guias = await res.json();
+                tbody.innerHTML = guias.length ? "" : `<tr><td colspan="9">No hay guías registradas.</td></tr>`;
+                guias.forEach(g => {
+                    tbody.innerHTML += `<tr>
+                        <td><strong>#${g.idGuia}</strong></td><td>${g.idLocal}</td><td>${g.idPedido}</td>
+                        <td>${new Date(g.fecha).toLocaleDateString("es-EC")}</td><td>${g.idTransportista}</td>
+                        <td>$${Number(g.subTotal).toFixed(2)}</td><td>$${Number(g.iva).toFixed(2)}</td>
+                        <td><strong>$${Number(g.total).toFixed(2)}</strong></td>
+                        <td>
+                            <button class="btn-edit" onclick="prepararEdicionGuia(${g.idGuia},${g.idLocal},${g.idPedido},${g.idTransportista})">Modificar</button>
+                            <button class="btn-danger" onclick="eliminarRegistro('${API_GUIAS}',${g.idGuia},cargarGuias,'guía')">Eliminar</button>
+                        </td></tr>`;
+                });
+            } catch { tbody.innerHTML = `<tr><td colspan="9" style="color:#f87171;">Error al conectar a Guías.</td></tr>`; }
+        }
+
+        function prepararEdicionGuia(id, l, p, t) {
+            idGuiaEdit.value = id; idLocal.value = l; idPedido.value = p; idTransportista.value = t;
+            tituloGuiaForm.textContent = `MODIFICAR GUÍA #${id}`;
+            btnGuardarGuia.textContent = "Guardar Cambios"; btnCancelarGuia.style.display = "inline-block";
+        }
+
+        function cancelarEdicionGuia() {
+            idGuiaEdit.value = "0"; tituloGuiaForm.textContent = "GUIA";
+            btnGuardarGuia.textContent = "Guardar Guía"; btnCancelarGuia.style.display = "none";
+            limpiarDetallesGuia();
+        }
+
+        function guardarGuia() {
+            const idEdit = Number(idGuiaEdit.value);
+            if (!detallesGuia.length) {
+                alert("Agrega al menos un producto en GUIA DETALLE antes de guardar.");
+                return;
+            }
+            const subtotal = detallesGuia.reduce((acc, d) => acc + d.importe, 0);
+            const iva = subtotal * 0.15;
+            const payload = {
+                cabecera: {
+                    idGuia: idEdit,
+                    idLocal: Number(idLocal.value),
+                    idPedido: Number(idPedido.value),
+                    fecha: document.getElementById("guiaFecha").value + "T00:00:00",
+                    idTransportista: Number(idTransportista.value),
+                    subTotal: subtotal,
+                    iva: iva,
+                    descuento: 0,
+                    total: subtotal + iva
+                },
+                detalles: detallesGuia
+            };
+            enviarDatos(idEdit > 0 ? `${API_GUIAS}/${idEdit}` : API_GUIAS, idEdit > 0 ? "PUT" : "POST", payload, "estadoGuia", () => { cancelarEdicionGuia(); cargarGuias(); });
+        }
+
+        // ==================== UTILIDADES ====================
+        async function enviarDatos(url, metodo, payload, idEstado, onSuccess) {
+            const estado = document.getElementById(idEstado);
+            estado.style.color = "#facc15";
+            estado.textContent = metodo === "PUT" ? "Actualizando..." : "Guardando...";
+            try {
+                const res = await fetch(url, {
+                    method: metodo,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await parsearRespuesta(res);
+                if (!res.ok) {
+                    estado.style.color = "#f87171";
+                    const msg = data.mensaje || data.detalle || data.title || JSON.stringify(data.errors || data);
+                    estado.textContent = "Error: " + msg;
+                    return;
+                }
+                estado.style.color = "#4ade80";
+                estado.textContent = `✔ ${data.mensaje || "Operación completada"}`;
+                onSuccess();
+            } catch {
+                estado.style.color = "#f87171";
+                estado.textContent = "Error de conexión con la API.";
+            }
+        }
+
+        async function eliminarRegistro(urlBase, id, recargarFn, nombre) {
+            if (!confirm(`¿Seguro que deseas eliminar este ${nombre} (#${id})?`)) return;
+            try {
+                const res = await fetch(`${urlBase}/${id}`, { method: "DELETE" });
+                const data = await parsearRespuesta(res);
+                alert(data.mensaje || (res.ok ? "Operación completada" : "Error al eliminar"));
+                recargarFn();
+            } catch { alert(`Error al eliminar ${nombre}.`); }
+        }
+
+        cargarProductos();
+    </script>
+</body>
+</html>
