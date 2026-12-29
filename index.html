@@ -496,7 +496,7 @@
                 const data = await res.json();
                 tbody.innerHTML = data.length ? "" : `<tr><td colspan="10">No hay productos.</td></tr>`;
                 data.forEach(p => {
-                    const estadoTexto = (p.estado === true || p.estado === "Activo" || p.estado === "true") ? "Activo" : "Inactivo";
+                    const estadoTexto = (p.estado === true || String(p.estado).toUpperCase() === "ACTIVO" || p.estado === "true") ? "Activo" : "Inactivo";
                     tbody.innerHTML += `<tr>
                         <td><strong>${p.idProducto}</strong></td>
                         <td>${p.idCategoria}</td>
@@ -524,7 +524,7 @@
             prodStock.value = p.stock;
             prodPrecioCompra.value = p.precioCompra ?? 0;
             prodPrecioVenta.value = p.precioVenta ?? 0;
-            prodEstado.value = (p.estado === true || p.estado === "Activo" || p.estado === "true") ? "Activo" : "Inactivo";
+            prodEstado.value = (p.estado === true || String(p.estado).toUpperCase() === "ACTIVO" || p.estado === "true") ? "Activo" : "Inactivo";
             tituloProdForm.textContent = `MODIFICAR PRODUCTO #${p.idProducto}`;
             btnGuardarProd.textContent = "Guardar Cambios";
             btnCancelarProd.style.display = "inline-block";
@@ -540,7 +540,7 @@
         }
         function guardarProducto() {
             const id = Number(prodId.value);
-            const productoObj = {
+            const payload = {
                 idProducto: id,
                 idCategoria: Number(prodCat.value),
                 nombre: prodNombre.value.trim(),
@@ -551,8 +551,13 @@
                 precioVenta: Number(prodPrecioVenta.value),
                 estado: prodEstado.value
             };
-            const payload = editProd ? productoObj : { prod: productoObj };
-            enviarDatos(editProd ? `${API_PRODUCTOS}/${id}` : API_PRODUCTOS, editProd ? "PUT" : "POST", payload, "estadoProd", () => { cancelarEdicionProd(); cargarProductos(); });
+            enviarDatos(
+                editProd ? `${API_PRODUCTOS}/${id}` : API_PRODUCTOS,
+                editProd ? "PUT" : "POST",
+                payload,
+                "estadoProd",
+                () => { cancelarEdicionProd(); cargarProductos(); }
+            );
         }
 
         // ==================== EMPLEADOS ====================
